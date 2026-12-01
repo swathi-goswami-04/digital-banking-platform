@@ -1,0 +1,36 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+databases:
+  - name: bank-db
+    plan: free
+    databaseName: bank
+    user: bank
+services:
+  - type: keyvalue
+    name: bank-redis
+    plan: free
+    ipAllowList: []          # internal access only
+    maxmemoryPolicy: allkeys-lru
+  - type: web
+    name: bank-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: DB_HOST, fromDatabase: { name: bank-db, property: host } }
+      - { key: DB_PORT, fromDatabase: { name: bank-db, property: port } }
+      - { key: DB_NAME, fromDatabase: { name: bank-db, property: database } }
+      - { key: DB_USER, fromDatabase: { name: bank-db, property: user } }
+      - { key: DB_PASSWORD, fromDatabase: { name: bank-db, property: password } }
+      - { key: REDIS_HOST, fromService: { type: keyvalue, name: bank-redis, property: host } }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: KAFKA_SERVERS, sync: false }   # managed Kafka (Upstash/Redpanda/Confluent) - see README
+  - type: web
+    name: bank-frontend
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - { type: rewrite, source: /api/*, destination: https://bank-backend.onrender.com/api/* }
+      - { type: rewrite, source: /*, destination: /index.html }

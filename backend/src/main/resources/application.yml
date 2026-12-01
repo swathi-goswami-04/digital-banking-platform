@@ -1,0 +1,21 @@
+server.port: ${PORT:8080}
+server.forward-headers-strategy: framework   # real client IP behind nginx/Render
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:bank}}
+    username: ${DB_USER:bank}
+    password: ${DB_PASSWORD:bank}
+  jpa:
+    hibernate.ddl-auto: validate
+  data.redis.host: ${REDIS_HOST:localhost}
+  cache.redis.time-to-live: 30s
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    consumer: { group-id: notifications, auto-offset-reset: earliest }
+    producer.acks: all
+app:
+  jwt-secret: ${JWT_SECRET:dev-secret-dev-secret-dev-secret-dev-secret-12}
+  admin-email: ${ADMIN_EMAIL:admin@bank.dev}
+  suspicious-threshold: 50000
+server.error.include-message: always
+management.endpoints.web.exposure.include: health,prometheus,metrics
