@@ -79,7 +79,8 @@ class TransferService {
         if (!"VERIFIED".equals(users.findById(userId).orElseThrow().kycStatus)) throw WalletService.bad("KYC required");
 
         Map<UUID, Wallet> locked = new HashMap<>();
-        wallets.lockAll(List.of(from, to)).forEach(w -> locked.put(w.id, w));   // ordered locks
+        wallets.lockAll(List.of(from, to)).forEach(w -> locked.put(w.id, w));  
+        if (idemKey != null) { var prior = idem.findById(userId + ":" + idemKey); if (prior.isPresent()) return prior.get().txRef; }// ordered locks
         Wallet src = locked.get(from), dst = locked.get(to);
         if (src == null || dst == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "wallet");
         if (!src.userId.equals(userId)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your wallet");
